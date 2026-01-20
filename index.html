@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nightingale Quest</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @keyframes horribleFlash {
+            0% { background: #1a1a2e; }
+            10% { background: #4a0a4a; }
+            20% { background: #2a2a4a; }
+            30% { background: #555555; }
+            40% { background: #1a0a3a; }
+            50% { background: #3a3a3a; }
+            60% { background: #2e1a2e; }
+            70% { background: #0a0a2a; }
+            80% { background: #4a2a4a; }
+            90% { background: #1a1a1a; }
+            100% { background: #2a0a3a; }
+        }
+        body {
+            background: #1a1a2e;
+            animation: horribleFlash 0.15s infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Georgia', serif;
+            color: #f0e6d3;
+        }
+        body.no-flash {
+            animation: none;
+            background: #1a1a2e;
+        }
+        #gameContainer { position: relative; }
+        #gameCanvas { border: 4px solid #c9a227; border-radius: 8px; }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        #dialogBox {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 220px;
+            background: rgba(26, 26, 46, 0.95);
+            border: 3px solid #c9a227;
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+            text-align: center;
+        }
+        #dialogBox h3 {
+            color: #c9a227;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        #dialogImage {
+            max-width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+            border: 2px solid #c9a227;
+            border-radius: 5px;
+        }
+        #instructions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        #bossHealth {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            display: none;
+        }
+        #bossHealth .bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border: 2px solid #c9a227;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #bossHealth .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #ff4444);
+            transition: width 0.3s;
+        }
+        #bossHealth .label {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ff6666;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+        <div id="ui">
+            <div>❤️ <span id="health">100</span></div>
+            <div>📜 <span id="scrollCount">0</span>/6</div>
+        </div>
+        <div id="instructions">
+            Arrows: Move<br>
+            Space: Interact<br>
+            E: Close
+        </div>
+        <div id="bossHealth">
+            <div class="label">MELANCHOLY</div>
+            <div class="bar"><div class="fill" id="bossFill"></div></div>
+        </div>
+        <div id="dialogBox">
+            <h3 id="dialogTitle">Title</h3>
+            <img id="dialogImage" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // ALL PNG FILES NEEDED - PUT THESE IN THE SAME FOLDER
+        // =========================================================
+        const PNG_FILES = {
+            // CHARACTERS
+            player: 'player.png',
+            nightingale: 'nightingale.png',
+            boss: 'boss.png',
+            
+            // LEVEL 1 - NEOCLASSICAL
+            neo_background: 'neo_background.png',
+            neo_tree: 'neo_tree.png',
+            neo_ground: 'neo_ground.png',
+            
+            // LEVEL 2 - ROMANTIC  
+            rom_background: 'rom_background.png',
+            rom_tree: 'rom_tree.png',
+            rom_ground: 'rom_ground.png',
+            
+            // LEVEL 3 - BOSS ARENA
+            boss_background: 'boss_background.png',
+            boss_ground: 'boss_ground.png',
+            
+            // OBJECTS
+            scroll: 'scroll.png',
+            portal: 'portal.png',
+            
+            // DIALOG IMAGES (shown in popup box)
+            dialog_intro: 'dialog_intro.png',
+            dialog_nightingale: 'dialog_nightingale.png',
+            dialog_finch1: 'dialog_finch1.png',
+            dialog_finch2: 'dialog_finch2.png',
+            dialog_finch3: 'dialog_finch3.png',
+            dialog_romantic: 'dialog_romantic.png',
+            dialog_keats1: 'dialog_keats1.png',
+            dialog_keats2: 'dialog_keats2.png',
+            dialog_keats3: 'dialog_keats3.png',
+            dialog_boss: 'dialog_boss.png',
+            dialog_defeat: 'dialog_defeat.png',
+            dialog_victory: 'dialog_victory.png'
+        };
+        // =========================================================
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Load images
+        const img = {};
+        for (let key in PNG_FILES) {
+            img[key] = new Image();
+            img[key].src = PNG_FILES[key];
+        }
+        
+        // Game state
+        let gameState = 'playing';
+        let currentLevel = 1;
+        let scrollsCollected = [];
+        let playerHealth = 100;
+        let bossHealth = 100;
+        let bossDefeated = false;
+        
+        // Player
+        const player = { x: 100, y: 300, w: 60, h: 80, speed: 5, facing: 'right', attackCD: 0 };
+        
+        // Boss
+        const boss = { x: 700, y: 200, w: 120, h: 140, active: false, timer: 0, phase: 1, dashTimer: 0, isDashing: false };
+        
+        // Projectiles for boss fight
+        let projectiles = [];
+        
+        // Scrolls
+        const scrolls = [
+            { id: 'finch1', title: "Finch - Neoclassical", dialog: 'dialog_finch1', x: 200, y: 150, got: false, lvl: 1 },
+            { id: 'finch2', title: "Finch - Devices", dialog: 'dialog_finch2', x: 400, y: 400, got: false, lvl: 1 },
+            { id: 'finch3', title: "Finch - Theme", dialog: 'dialog_finch3', x: 700, y: 250, got: false, lvl: 1 },
+            { id: 'keats1', title: "Keats - Romantic", dialog: 'dialog_keats1', x: 200, y: 350, got: false, lvl: 2 },
+            { id: 'keats2', title: "Keats - Devices", dialog: 'dialog_keats2', x: 500, y: 150, got: false, lvl: 2 },
+            { id: 'keats3', title: "Keats - Theme", dialog: 'dialog_keats3', x: 750, y: 400, got: false, lvl: 2 }
+        ];
+        
+        // Trees
+        const trees = [
+            { x: 280, y: 80, w: 100, h: 130 },
+            { x: 520, y: 280, w: 100, h: 130 },
+            { x: 130, y: 420, w: 100, h: 130 },
+            { x: 580, y: 70, w: 100, h: 130 },
+            { x: 330, y: 230, w: 100, h: 130 }
+        ];
+        
+        const portal = { x: 810, y: 250, w: 70, h: 100, active: false };
+        const bird = { x: 430, y: 30, w: 80, h: 60, talked: false };
+        
+        // Input
+        const keys = {};
+        let flashOn = true;
+        document.addEventListener('keydown', e => {
+            keys[e.key] = true;
+            if (e.key === ' ' && gameState === 'dialog') hideDialog();
+            if ((e.key === 'e' || e.key === 'E') && gameState === 'dialog') hideDialog();
+            if (e.key === ' ' && gameState === 'boss' && player.attackCD <= 0) attackBoss();
+            if (e.key === 'f' || e.key === 'F') {
+                flashOn = !flashOn;
+                document.body.classList.toggle('no-flash', !flashOn);
+            }
+        });
+        document.addEventListener('keyup', e => keys[e.key] = false);
+        
+        function showDialog(title, imageKey) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogImage').src = PNG_FILES[imageKey];
+            document.getElementById('dialogBox').style.display = 'block';
+            gameState = 'dialog';
+        }
+        
+        function hideDialog() {
+            if (gameState === 'victory' || gameState === 'dead') return; // Can't close victory or death
+            document.getElementById('dialogBox').style.display = 'none';
+            gameState = currentLevel === 3 ? 'boss' : 'playing';
+        }
+        
+        function collectScroll(s) {
+            s.got = true;
+            scrollsCollected.push(s.id);
+            document.getElementById('scrollCount').textContent = scrollsCollected.length;
+            showDialog(s.title, s.dialog);
+        }
+        
+        function collides(nx, ny) {
+            for (let t of trees) {
+                if (nx < t.x + t.w && nx + player.w > t.x && ny < t.y + t.h && ny + player.h > t.y) return true;
+            }
+            return nx < 0 || nx > canvas.width - player.w || ny < 0 || ny > canvas.height - player.h;
+        }
+        
+        function attackBoss() {
+            if (player.attackCD > 0) return;
+            const d = Math.hypot(boss.x - player.x, boss.y - player.y);
+            if (d < 140) {
+                bossHealth -= 10;
+                player.attackCD = 30;
+                document.getElementById('bossFill').style.width = bossHealth + '%';
+                if (bossHealth <= 0) {
+                    bossDefeated = true;
+                    gameState = 'victory';
+                    showDialog("Victory!", 'dialog_victory');
+                }
+            }
+        }
+        
+        function update() {
+            if (gameState === 'dialog' || gameState === 'victory') return;
+            
+            let nx = player.x, ny = player.y;
+            if (keys['ArrowLeft'] || keys['a']) { nx -= player.speed; player.facing = 'left'; }
+            if (keys['ArrowRight'] || keys['d']) { nx += player.speed; player.facing = 'right'; }
+            if (keys['ArrowUp'] || keys['w']) ny -= player.speed;
+            if (keys['ArrowDown'] || keys['s']) ny += player.speed;
+            
+            if (!collides(nx, player.y)) player.x = nx;
+            if (!collides(player.x, ny)) player.y = ny;
+            if (player.attackCD > 0) player.attackCD--;
+            
+            // Interact with space
+            if (keys[' '] && gameState === 'playing') {
+                keys[' '] = false;
+                
+                for (let s of scrolls) {
+                    if (!s.got && s.lvl === currentLevel && Math.hypot(s.x - player.x, s.y - player.y) < 70) {
+                        collectScroll(s);
+                        return;
+                    }
+                }
+                
+                if (currentLevel === 1 && !bird.talked && Math.hypot(bird.x - player.x, bird.y - player.y) < 90) {
+                    bird.talked = true;
+                    showDialog("The Nightingale", 'dialog_nightingale');
+                    return;
+                }
+                
+                if (portal.active && Math.hypot(portal.x - player.x, portal.y - player.y) < 70) {
+                    if (currentLevel === 1) {
+                        currentLevel = 2;
+                        player.x = 100; player.y = 300;
+                        portal.active = false;
+                        showDialog("Romantic Era", 'dialog_romantic');
+                    } else if (currentLevel === 2 && scrollsCollected.length >= 6) {
+                        currentLevel = 3;
+                        player.x = 100; player.y = 300;
+                        boss.active = true;
+                        document.getElementById('bossHealth').style.display = 'block';
+                        showDialog("Boss Fight", 'dialog_boss');
+                    }
+                }
+            }
+            
+            // Portal activation
+            const l1 = scrolls.filter(s => s.lvl === 1 && s.got).length;
+            const l2 = scrolls.filter(s => s.lvl === 2 && s.got).length;
+            if (currentLevel === 1 && l1 >= 3) portal.active = true;
+            else if (currentLevel === 2 && l2 >= 3) portal.active = true;
+            
+            // Boss AI
+            if (gameState === 'boss' && boss.active && !bossDefeated) {
+                boss.timer++;
+                boss.dashTimer++;
+                
+                // Update phase based on health
+                if (bossHealth <= 50 && boss.phase === 1) boss.phase = 2;
+                if (bossHealth <= 25 && boss.phase === 2) boss.phase = 3;
+                
+                // Boss movement - faster in later phases
+                let spd = 1.5 + (boss.phase * 0.5);
+                
+                // Dash attack every few seconds
+                if (boss.dashTimer > 120 && !boss.isDashing) {
+                    boss.isDashing = true;
+                    boss.dashTimer = 0;
+                }
+                
+                if (boss.isDashing) {
+                    spd = 8;
+                    if (boss.dashTimer > 20) boss.isDashing = false;
+                }
+                
+                if (boss.x < player.x) boss.x += spd;
+                if (boss.x > player.x) boss.x -= spd;
+                if (boss.y < player.y) boss.y += spd * 0.7;
+                if (boss.y > player.y) boss.y -= spd * 0.7;
+                
+                // Shoot projectiles - more often in higher phases
+                const shootRate = boss.phase === 1 ? 90 : (boss.phase === 2 ? 60 : 40);
+                if (boss.timer % shootRate === 0) {
+                    // Shoot at player
+                    const angle = Math.atan2(player.y - boss.y, player.x - boss.x);
+                    projectiles.push({
+                        x: boss.x + boss.w/2,
+                        y: boss.y + boss.h/2,
+                        vx: Math.cos(angle) * 5,
+                        vy: Math.sin(angle) * 5,
+                        size: 15
+                    });
+                    
+                    // Phase 2+: spread shot
+                    if (boss.phase >= 2) {
+                        projectiles.push({
+                            x: boss.x + boss.w/2,
+                            y: boss.y + boss.h/2,
+                            vx: Math.cos(angle + 0.3) * 5,
+                            vy: Math.sin(angle + 0.3) * 5,
+                            size: 12
+                        });
+                        projectiles.push({
+                            x: boss.x + boss.w/2,
+                            y: boss.y + boss.h/2,
+                            vx: Math.cos(angle - 0.3) * 5,
+                            vy: Math.sin(angle - 0.3) * 5,
+                            size: 12
+                        });
+                    }
+                    
+                    // Phase 3: circle burst occasionally
+                    if (boss.phase >= 3 && boss.timer % 180 === 0) {
+                        for (let i = 0; i < 8; i++) {
+                            const a = (Math.PI * 2 / 8) * i;
+                            projectiles.push({
+                                x: boss.x + boss.w/2,
+                                y: boss.y + boss.h/2,
+                                vx: Math.cos(a) * 4,
+                                vy: Math.sin(a) * 4,
+                                size: 10
+                            });
+                        }
+                    }
+                }
+                
+                // Update projectiles
+                for (let i = projectiles.length - 1; i >= 0; i--) {
+                    let p = projectiles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    // Remove if off screen
+                    if (p.x < -20 || p.x > canvas.width + 20 || p.y < -20 || p.y > canvas.height + 20) {
+                        projectiles.splice(i, 1);
+                        continue;
+                    }
+                    
+                    // Check collision with player
+                    if (p.x > player.x && p.x < player.x + player.w &&
+                        p.y > player.y && p.y < player.y + player.h) {
+                        playerHealth -= 8;
+                        projectiles.splice(i, 1);
+                        document.getElementById('health').textContent = playerHealth;
+                    }
+                }
+                
+                // Contact damage
+                const d = Math.hypot(boss.x - player.x, boss.y - player.y);
+                if (d < 90 && boss.timer % 30 === 0) {
+                    playerHealth -= 5;
+                    document.getElementById('health').textContent = playerHealth;
+                }
+                
+                // Death check - PERMADEATH
+                if (playerHealth <= 0) {
+                    playerHealth = 0;
+                    document.getElementById('health').textContent = playerHealth;
+                    gameState = 'dead';
+                    projectiles = [];
+                    showDialog("Game Over", 'dialog_defeat');
+                }
+            }
+        }
+        
+        function draw() {
+            // Background
+            const bgKey = currentLevel === 1 ? 'neo_background' : (currentLevel === 2 ? 'rom_background' : 'boss_background');
+            if (img[bgKey].complete && img[bgKey].naturalWidth > 0) {
+                ctx.drawImage(img[bgKey], 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = currentLevel === 1 ? '#3d5a3e' : (currentLevel === 2 ? '#1a3a2e' : '#1a1a2e');
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Ground
+            const grKey = currentLevel === 1 ? 'neo_ground' : (currentLevel === 2 ? 'rom_ground' : 'boss_ground');
+            if (img[grKey].complete && img[grKey].naturalWidth > 0) {
+                for (let i = 0; i < 10; i++) {
+                    ctx.drawImage(img[grKey], i * 90, canvas.height - 60, 90, 60);
+                }
+            }
+            
+            // Trees (not in boss level)
+            if (currentLevel !== 3) {
+                const trKey = currentLevel === 1 ? 'neo_tree' : 'rom_tree';
+                trees.forEach(t => {
+                    if (img[trKey].complete && img[trKey].naturalWidth > 0) {
+                        ctx.drawImage(img[trKey], t.x, t.y, t.w, t.h);
+                    } else {
+                        ctx.fillStyle = '#2d5a3e';
+                        ctx.fillRect(t.x, t.y, t.w, t.h);
+                    }
+                });
+            }
+            
+            // Scrolls
+            scrolls.forEach(s => {
+                if (!s.got && s.lvl === currentLevel) {
+                    if (img.scroll.complete && img.scroll.naturalWidth > 0) {
+                        ctx.drawImage(img.scroll, s.x, s.y, 50, 60);
+                    } else {
+                        ctx.fillStyle = '#f4d03f';
+                        ctx.fillRect(s.x, s.y, 50, 60);
+                    }
+                }
+            });
+            
+            // Nightingale (level 1)
+            if (currentLevel === 1) {
+                if (img.nightingale.complete && img.nightingale.naturalWidth > 0) {
+                    ctx.drawImage(img.nightingale, bird.x, bird.y, bird.w, bird.h);
+                } else {
+                    ctx.fillStyle = '#8b6914';
+                    ctx.fillRect(bird.x, bird.y, bird.w, bird.h);
+                }
+            }
+            
+            // Portal
+            if (portal.active && currentLevel < 3) {
+                if (img.portal.complete && img.portal.naturalWidth > 0) {
+                    ctx.drawImage(img.portal, portal.x, portal.y, portal.w, portal.h);
+                } else {
+                    ctx.fillStyle = '#9932cc';
+                    ctx.fillRect(portal.x, portal.y, portal.w, portal.h);
+                }
+            }
+            
+            // Boss
+            if (currentLevel === 3 && boss.active && !bossDefeated) {
+                // Draw boss with color tint based on phase
+                if (img.boss.complete && img.boss.naturalWidth > 0) {
+                    ctx.drawImage(img.boss, boss.x, boss.y, boss.w, boss.h);
+                } else {
+                    const colors = ['#4a0a4a', '#6a0a2a', '#8a0a0a'];
+                    ctx.fillStyle = colors[boss.phase - 1];
+                    ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+                }
+                
+                // Dash indicator
+                if (boss.isDashing) {
+                    ctx.strokeStyle = '#ff0000';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(boss.x - 5, boss.y - 5, boss.w + 10, boss.h + 10);
+                }
+            }
+            
+            // Draw projectiles
+            if (currentLevel === 3) {
+                projectiles.forEach(p => {
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ff88ff';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            
+            // Player
+            if (img.player.complete && img.player.naturalWidth > 0) {
+                ctx.save();
+                if (player.facing === 'left') {
+                    ctx.translate(player.x + player.w, player.y);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(img.player, 0, 0, player.w, player.h);
+                } else {
+                    ctx.drawImage(img.player, player.x, player.y, player.w, player.h);
+                }
+                ctx.restore();
+            } else {
+                ctx.fillStyle = '#4488ff';
+                ctx.fillRect(player.x, player.y, player.w, player.h);
+            }
+            
+            // Attack flash
+            if (player.attackCD > 20) {
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 5;
+                const ax = player.facing === 'right' ? player.x + 60 : player.x - 20;
+                ctx.beginPath();
+                ctx.moveTo(ax, player.y + 20);
+                ctx.lineTo(ax + (player.facing === 'right' ? 50 : -50), player.y + 40);
+                ctx.stroke();
+            }
+        }
+        
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+        
+        setTimeout(() => {
+            showDialog("Nightingale Quest", 'dialog_intro');
+            loop();
+        }, 300);
+    </script>
+</body>
+</html>

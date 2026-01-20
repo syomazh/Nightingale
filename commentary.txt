@@ -1,0 +1,255 @@
+================================================================================
+           NIGHTINGALE QUEST - COMMENTARY SCRIPT
+           What to say while teacher plays the game
+================================================================================
+
+PNG FILES NEEDED (put in same folder as game.html):
+--------------------------------------------------
+CHARACTERS:
+- player.png
+- nightingale.png  
+- boss.png
+
+ENVIRONMENT - NEOCLASSICAL (Level 1):
+- neo_background.png
+- neo_tree.png
+- neo_ground.png
+
+ENVIRONMENT - ROMANTIC (Level 2):
+- rom_background.png
+- rom_tree.png
+- rom_ground.png
+
+ENVIRONMENT - BOSS (Level 3):
+- boss_background.png
+- boss_ground.png
+
+OBJECTS:
+- scroll.png
+- portal.png
+
+DIALOG IMAGES (shown in textbox):
+- dialog_intro.png
+- dialog_nightingale_talk.png
+- dialog_finch_scroll1.png
+- dialog_finch_scroll2.png
+- dialog_finch_scroll3.png
+- dialog_enter_romantic.png
+- dialog_keats_scroll1.png
+- dialog_keats_scroll2.png
+- dialog_keats_scroll3.png
+- dialog_boss_intro.png
+- dialog_boss_defeat.png
+- dialog_victory.png
+
+================================================================================
+COMMENTARY SCRIPT
+================================================================================
+
+INTRO (dialog_intro.png shows):
+-------------------------------
+PARTNER 1: "So we made a game for our presentation. [Teacher], you're gonna 
+play while we explain the poems."
+
+PARTNER 2: "Arrow keys move, space interacts. Goal is collect scrolls and 
+beat the boss at the end."
+
+
+LEVEL 1 - NEOCLASSICAL GROVE
+================================================================================
+
+When teacher is walking around:
+-------------------------------
+PARTNER 1: "This first area is the Neoclassical period - thats when Anne Finch 
+wrote her poem 'To the Nightingale'. The neoclassical era was all about order, 
+reason, and looking back to Greek and Roman ideals."
+
+
+NIGHTINGALE (dialog_nightingale_talk.png shows):
+------------------------------------------------
+PARTNER 2: "So the nightingale is the central symbol in both poems. Both poets 
+wrote about the same bird but had totally diffrent approaches to it."
+
+PARTNER 1: "Finch admires it from a distance. Keats wants to become one with it."
+
+
+SCROLL 1 - FINCH NEOCLASSICAL ERA (dialog_finch_scroll1.png shows):
+-------------------------------------------------------------------
+PARTNER 2: "This scroll is about how Finch fits into the Neoclassical movement."
+
+PARTNER 1: "Neoclassical poetry has these key features:
+- Formal structure (she uses AABB couplets - very orderly)
+- Rational tone instead of wild emotion
+- Classical restraint and balance
+- Looking to ancient models for insperation"
+
+PARTNER 2: "Finch's poem shows all of this - its organized, controlled, and 
+reasonable in how it approaches the nightingale."
+
+
+SCROLL 2 - FINCH POETIC DEVICES (dialog_finch_scroll2.png shows):
+-----------------------------------------------------------------
+PARTNER 1: "Now the poetic techniques Finch uses."
+
+PARTNER 2: "The big ones are:
+- APOSTROPHE: shes directly addressing the nightingale like its a person
+- PERSONIFICATION: giving the bird human qualities  
+- REGULAR RHYME SCHEME: those AABB couplets show neoclassical love of order
+- FORMAL DICTION: the language is elevated and proper"
+
+PARTNER 1: "The regular structure is super important - everything comes in 
+neat balanced pairs. Very mathematical and controlled."
+
+
+SCROLL 3 - FINCH THEME (dialog_finch_scroll3.png shows):
+--------------------------------------------------------
+PARTNER 2: "This is Finch's main theme - basically her thesis."
+
+PARTNER 1: "THESIS FOR FINCH: She explores the tension between human artistic 
+limitation and nature's effortless beauty."
+
+PARTNER 2: "Basically Finch is saying 'nightingale, your song is perfect and 
+natural, but us human poets struggle and can never quite match you.' Its humble - 
+she accepts human limits. Very neoclassical attitude."
+
+PARTNER 1: "The nightingale represents artistic freedom she admires but knows 
+she cant fully achieve."
+
+
+PORTAL TO LEVEL 2 (dialog_enter_romantic.png shows):
+----------------------------------------------------
+PARTNER 2: "Now were entering the Romantic era - about 100 years later."
+
+PARTNER 1: "Big shift here. Neoclassical was reason and order. Romantic is 
+emotion and imagination. Keats wrote during this time."
+
+
+LEVEL 2 - ROMANTIC FOREST
+================================================================================
+
+When teacher is walking around:
+-------------------------------
+PARTNER 2: "Notice how the environment changed? More wild and emotional feeling. 
+Thats intentional - Romantics valued nature, intense feelings, and imagination 
+over rules and order."
+
+
+SCROLL 4 - KEATS ROMANTIC ERA (dialog_keats_scroll1.png shows):
+---------------------------------------------------------------
+PARTNER 1: "This is about how Keats fits into Romanticism."
+
+PARTNER 2: "Romantic poetry features:
+- Intense personal emotion
+- Nature worship  
+- Imagination over reason
+- Individual experience
+- Often darker, more melancholy themes"
+
+PARTNER 1: "Keats was dealing with tuberculosis and had watched his brother die 
+from it. Death was constantly on his mind - you can feel that in the poem."
+
+
+SCROLL 5 - KEATS POETIC DEVICES (dialog_keats_scroll2.png shows):
+-----------------------------------------------------------------
+PARTNER 2: "Now Keats' techniques - pretty diffrent from Finch."
+
+PARTNER 1: "Key devices:
+- SENSORY IMAGERY: 'purple-stained mouth' - super vivid and physical
+- ALLUSION: references to Lethe and Bacchus from mythology
+- SYNESTHESIA: mixing senses together, like 'tasting' darkness
+- IRREGULAR STRUCTURE: not as rigid as Finch's couplets"
+
+PARTNER 2: "The famous line 'tender is the night' is all about mood and feeling 
+rather than logical argument. Fitzgerald even named a book after it."
+
+
+SCROLL 6 - KEATS THEME (dialog_keats_scroll3.png shows):
+--------------------------------------------------------
+PARTNER 1: "Keats' main theme - his thesis."
+
+PARTNER 2: "THESIS FOR KEATS: He grapples with mortality and the desire to 
+transcend human suffering through art and imagination."
+
+PARTNER 1: "The nightingale represents immortal beauty to Keats. The bird's song 
+will keep going forever but he knows hes gonna die. When he says hes 'half in 
+love with easeful Death' its not really suicidal - death just seems peaceful 
+compared to his suffering."
+
+PARTNER 2: "So comparing the two:
+- Finch's nightingale = artistic freedom she ACCEPTS she cant have
+- Keats' nightingale = immortality he DESPERATLY wants but cant have"
+
+
+LEVEL 3 - BOSS BATTLE
+================================================================================
+
+BOSS INTRO (dialog_boss_intro.png shows):
+-----------------------------------------
+PARTNER 1: "The boss is Melancholy - representing mortality and sadness that 
+Keats was fighting against in his poem."
+
+PARTNER 2: "Get close and press space to attack. The idea is understanding 
+both poems gives you power over it."
+
+
+During the fight:
+-----------------
+PARTNER 1: "So to sum up the era comparison:
+
+NEOCLASSICAL (Finch):
+- Formal, structured
+- Rational admiration  
+- Accepts limits
+- Order over emotion
+
+ROMANTIC (Keats):
+- Emotional, wild
+- Wants to merge with nature
+- Rejects limits
+- Feeling over reason"
+
+
+VICTORY (dialog_victory.png shows):
+-----------------------------------
+PARTNER 2: "The victory represents understanding both perspectives."
+
+PARTNER 1: "Both poets used the nightingale but:
+- Finch kept her distance, admired with reason
+- Keats wanted to escape into it, driven by emotion"
+
+PARTNER 2: "Shows how poetry evolved from neoclassical restraint to romantic 
+passion over about a century."
+
+
+================================================================================
+QUICK REFERENCE - THESIS STATEMENTS
+================================================================================
+
+FINCH THESIS: 
+Anne Finch explores the tension between human artistic limitation and nature's 
+effortless beauty through the nightingale symbol.
+
+KEATS THESIS:
+John Keats grapples with mortality and the desire to transcend human suffering 
+through art and imagination.
+
+================================================================================
+POSSIBLE QUESTIONS
+================================================================================
+
+Q: How do both poets use the nightingale differently?
+A: Finch admires it from distance as artistic freedom she cant reach. Keats 
+   wants to merge with it to escape death.
+
+Q: What makes Finch neoclassical?
+A: Formal couplet structure, rational tone, classical restraint, accepts limits.
+
+Q: What makes Keats romantic?
+A: Intense emotion, nature worship, wants to transcend reality, irregular 
+   structure, focus on imagination.
+
+Q: Whats the significance of the nightingale symbol?
+A: Both want something they cant have - Finch wants artistic perfection, 
+   Keats wants immortality. The bird represents these unattainable ideals.
+
+================================================================================
